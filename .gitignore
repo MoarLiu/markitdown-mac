@@ -166,3 +166,8 @@ cython_debug/
 src/.DS_Store
 .DS_Store
 .cursorrules
+.codex/
+.build/
+macos-app/.build/
+release/*.dmg
+release/*.sha256
