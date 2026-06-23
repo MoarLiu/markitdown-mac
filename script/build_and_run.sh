@@ -6,8 +6,8 @@ APP_NAME="MarkItDown Mac"
 PROCESS_NAME="MarkItDownMac"
 BUNDLE_ID="com.moarliu.markitdownmac"
 MIN_SYSTEM_VERSION="13.0"
-APP_VERSION="${APP_VERSION:-0.1.0}"
-APP_BUILD="${APP_BUILD:-1}"
+APP_VERSION="${APP_VERSION:-0.1.1}"
+APP_BUILD="${APP_BUILD:-2}"
 SWIFT_CONFIGURATION="${SWIFT_CONFIGURATION:-debug}"
 SIGN_APP="${SIGN_APP:-0}"
 CODESIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
@@ -25,6 +25,8 @@ INFO_PLIST="$APP_CONTENTS/Info.plist"
 RUNNER_DIST="$BUILD_DIR/pyinstaller-dist/markitdown-runner"
 RUNNER_BINARY="$RUNNER_DIST/markitdown-runner"
 PY_ENV="$BUILD_DIR/markitdown-python"
+ICONSET_DIR="$BUILD_DIR/MarkItDownMac.iconset"
+APP_ICON="$BUILD_DIR/MarkItDownMac.icns"
 
 usage() {
   echo "usage: $0 [run|--debug|--logs|--telemetry|--verify|--build-only|--rebuild-runner]" >&2
@@ -75,6 +77,20 @@ PY
     "$MACOS_DIR/Runner/markitdown_runner.py"
 }
 
+ensure_app_icon() {
+  command -v iconutil >/dev/null || {
+    echo "iconutil is required to build the app icon" >&2
+    exit 1
+  }
+
+  command -v sips >/dev/null || {
+    echo "sips is required to build the app icon" >&2
+    exit 1
+  }
+
+  "${PYTHON_BIN:-python3}" "$ROOT_DIR/script/generate-app-icon.py" "$ICONSET_DIR" "$APP_ICON"
+}
+
 build_app() {
   command -v rsync >/dev/null || {
     echo "rsync is required to bundle the MarkItDown runner" >&2
@@ -82,6 +98,7 @@ build_app() {
   }
 
   ensure_python_runner
+  ensure_app_icon
 
   swift build --package-path "$MACOS_DIR" -c "$SWIFT_CONFIGURATION"
   local swift_bin
@@ -91,6 +108,7 @@ build_app() {
   mkdir -p "$APP_MACOS" "$APP_RESOURCES/MarkItDownRunner"
   cp "$swift_bin" "$APP_BINARY"
   chmod +x "$APP_BINARY"
+  cp "$APP_ICON" "$APP_RESOURCES/MarkItDownMac.icns"
   rsync -a --delete "$RUNNER_DIST/" "$APP_RESOURCES/MarkItDownRunner/"
 
   cat >"$INFO_PLIST" <<PLIST
@@ -108,6 +126,8 @@ build_app() {
   <string>$APP_NAME</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
+  <key>CFBundleIconFile</key>
+  <string>MarkItDownMac</string>
   <key>CFBundleShortVersionString</key>
   <string>$APP_VERSION</string>
   <key>CFBundleVersion</key>

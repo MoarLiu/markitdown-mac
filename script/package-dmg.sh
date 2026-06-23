@@ -2,8 +2,8 @@
 set -euo pipefail
 
 APP_NAME="MarkItDown Mac"
-APP_VERSION="${APP_VERSION:-0.1.0}"
-APP_BUILD="${APP_BUILD:-1}"
+APP_VERSION="${APP_VERSION:-0.1.1}"
+APP_BUILD="${APP_BUILD:-2}"
 ARCH="${ARCH:-$(uname -m)}"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
